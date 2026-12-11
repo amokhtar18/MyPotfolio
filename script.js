@@ -1,3 +1,6 @@
+// Respect the visitor's reduced-motion setting
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // ===================================
 // AUDIENCE SWITCHING FUNCTIONALITY
 // ===================================
@@ -31,6 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
             recruiterBtn.classList.remove('btn-secondary');
             clientBtn.classList.remove('btn-primary');
             clientBtn.classList.add('btn-secondary');
+            recruiterBtn.setAttribute('aria-pressed', 'true');
+            clientBtn.setAttribute('aria-pressed', 'false');
             
             // Show recruiter path, hide client path
             recruiterPath.classList.remove('hidden');
@@ -43,6 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
             clientBtn.classList.remove('btn-secondary');
             recruiterBtn.classList.remove('btn-primary');
             recruiterBtn.classList.add('btn-secondary');
+            clientBtn.setAttribute('aria-pressed', 'true');
+            recruiterBtn.setAttribute('aria-pressed', 'false');
             
             // Show client path, hide recruiter path
             clientPath.classList.remove('hidden');
@@ -58,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetPosition = targetSection.getBoundingClientRect().top + window.pageYOffset - 80;
             window.scrollTo({
                 top: targetPosition,
-                behavior: 'smooth'
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
             });
         }, 100);
     }
@@ -71,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dynamicHeadline.style.transform = 'translateY(-10px)';
         
         dynamicHeadline.dataset.swapped = 'true'; // stops the typing effect
+        dynamicHeadline.removeAttribute('aria-label');
         setTimeout(() => {
             dynamicHeadline.textContent = newText;
             dynamicHeadline.style.opacity = '1';
@@ -111,13 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     
     if (navbar) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-        });
+        const updateNavbar = () => navbar.classList.toggle('scrolled', window.scrollY > 50);
+        window.addEventListener('scroll', updateNavbar, { passive: true });
+        updateNavbar(); // correct state when the page loads already scrolled
     }
 });
 
@@ -128,9 +132,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
     const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+    // The real values are in the HTML; only animate when motion is welcome
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+    statNumbers.forEach(el => { el.textContent = '0'; });
     
     const animateCount = (element) => {
-        const target = parseInt(element.getAttribute('data-target'));
+        const target = parseInt(element.getAttribute('data-target'), 10);
         const duration = 2000;
         const step = target / (duration / 16);
         let current = 0;
@@ -168,14 +175,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href.length < 2) return;
+        const target = document.querySelector(href);
+        if (!target) return;
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
+        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+        if (target.hasAttribute('tabindex') || target.tabIndex >= 0) target.focus({ preventScroll: true });
     });
 });
 
@@ -189,42 +195,25 @@ const observerOptions = {
     rootMargin: '0px 0px -80px 0px'
 };
 
-const observer = new IntersectionObserver((entries) => {
+const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
         }
     });
-}, observerOptions);
+}, observerOptions) : null;
 
 // Observe all section blocks for fade-in effect
 document.addEventListener('DOMContentLoaded', () => {
     const sections = document.querySelectorAll('.section-block');
-    sections.forEach((section, index) => {
-        observer.observe(section);
-        
-        // Stagger animations
-        section.style.transitionDelay = `${index * 0.1}s`;
-    });
-});
-
-
-// ===================================
-// BUTTON HOVER EFFECTS ENHANCEMENT
-// ===================================
-
-document.addEventListener('DOMContentLoaded', () => {
-    const buttons = document.querySelectorAll('.btn');
-    
-    buttons.forEach(button => {
-        button.addEventListener('mouseenter', function() {
-            this.style.transition = 'all 0.25s ease';
-        });
-        
-        button.addEventListener('mouseleave', function() {
-            this.style.transition = 'all 0.25s ease';
-        });
-    });
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        sections.forEach(section => section.classList.add('visible'));
+        return;
+    }
+    // Each block fades in as it scrolls into view (the old cumulative delay made
+    // lower sections wait more than a second before appearing)
+    sections.forEach(section => observer.observe(section));
 });
 
 
@@ -254,6 +243,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // ===================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (prefersReducedMotion || !canHover) return;
     const cards = document.querySelectorAll('.skill-category, .service-card, .value-item, .engagement-item');
     
     cards.forEach(card => {
@@ -286,8 +277,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const headline = document.getElementById('dynamicHeadline');
     if (!headline) return;
     
-    const originalText = headline.textContent;
-    headline.innerHTML = '';
+    if (prefersReducedMotion) return;
+    const originalText = headline.textContent.trim().replace(/\s+/g, ' ');
+    headline.setAttribute('aria-label', originalText);
+    headline.textContent = '';
     
     let i = 0;
     const typeSpeed = 30;
@@ -295,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function typeWriter() {
         if (headline.dataset.swapped) return; // headline was replaced by an audience switch
         if (i < originalText.length) {
-            headline.innerHTML += originalText.charAt(i);
+            headline.textContent += originalText.charAt(i);
             i++;
             setTimeout(typeWriter, typeSpeed);
         }

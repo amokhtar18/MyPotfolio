@@ -2,7 +2,7 @@
 
 🎯 **Modern, Eye-Catching Portfolio for BI & Data Management Leadership**
 
-Professional executive portfolio showcasing 8+ years of healthcare analytics expertise with real metrics and interactive visualizations.
+Professional executive portfolio showcasing 13+ years of experience (8+ in healthcare and enterprise BI) with real metrics and interactive visualizations.
 
 ## 📊 Key Features
 
@@ -41,7 +41,7 @@ Professional executive portfolio showcasing 8+ years of healthcare analytics exp
    ```
 
 3. **Test Dual Navigation**
-   - Click "For Recruiters" to see detailed professional background
+   - The recruiter view shows by default; "For Recruiters" returns to it
    - Click "For Executives" to see business-focused case studies
 
 ## 📁 Project Structure
@@ -52,7 +52,8 @@ MyPotfolio/
 ├── styles.css              # Modern CSS with gradients & animations
 ├── script.js               # Interactive features & scroll effects
 ├── assets/
-│   ├── MyPhoto.jpg        # Your professional photo (to add)
+│   ├── MyPhoto.jpg        # Profile photo (600x771 JPG, ~32 KB)
+│   ├── Ahmed_Mokhtar_CV_2026.pdf  # CV behind the "Download CV" buttons
 │   └── README.md          # Photo requirements
 └── README.md              # This file
 ```
@@ -186,3 +187,16 @@ Content aligned with:
 **Built with modern web standards for Saudi & GCC executive market**
 
 *Last Updated: December 2025*
+
+
+## 🔄 Updating the CV
+
+Replace `assets/Ahmed_Mokhtar_CV_2026.pdf` (keep the file name, or update the two `href`s in `index.html`).
+
+## ♿ Accessibility & performance
+
+- Content is visible without JavaScript; animations are progressive enhancements
+- Honors the visitor's "reduce motion" setting (no typing, counters, tilt or fade-ins)
+- Skip link, visible keyboard focus, `aria-pressed` on the audience switch, decorative SVGs hidden from screen readers
+- Open Graph tags, canonical URL and schema.org `Person` data for LinkedIn previews and search
+- Print stylesheet shows all content without navigation or animations
