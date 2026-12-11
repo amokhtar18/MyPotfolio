@@ -31,7 +31,7 @@ Professional executive portfolio showcasing 8+ years of healthcare analytics exp
 ## 🚀 Quick Start
 
 1. **Add Your Professional Photo**
-   - Place `Myphoto.png` in the `assets/` folder
+   - Place `MyPhoto.jpg` in the `assets/` folder
    - Recommended: 280x280px or larger, professional headshot
 
 2. **Open the Website**
@@ -52,7 +52,7 @@ MyPotfolio/
 ├── styles.css              # Modern CSS with gradients & animations
 ├── script.js               # Interactive features & scroll effects
 ├── assets/
-│   ├── Myphoto.png        # Your professional photo (to add)
+│   ├── MyPhoto.jpg        # Your professional photo (to add)
 │   └── README.md          # Photo requirements
 └── README.md              # This file
 ```

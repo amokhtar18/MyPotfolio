@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dynamicHeadline.style.opacity = '0';
         dynamicHeadline.style.transform = 'translateY(-10px)';
         
+        dynamicHeadline.dataset.swapped = 'true'; // stops the typing effect
         setTimeout(() => {
             dynamicHeadline.textContent = newText;
             dynamicHeadline.style.opacity = '1';
@@ -91,9 +92,14 @@ document.addEventListener('DOMContentLoaded', () => {
         clientBtn.addEventListener('click', () => switchAudience('client'));
     }
     
-    // Initialize with default view (both paths hidden initially)
-    if (recruiterPath) recruiterPath.classList.add('hidden');
+    // Initialize with the recruiter view visible so content is readable without a click
+    activePath = 'recruiter';
+    if (recruiterPath) recruiterPath.classList.remove('hidden');
     if (clientPath) clientPath.classList.add('hidden');
+
+    // Keep the footer year current
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
 });
 
 
@@ -287,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const typeSpeed = 30;
     
     function typeWriter() {
+        if (headline.dataset.swapped) return; // headline was replaced by an audience switch
         if (i < originalText.length) {
             headline.innerHTML += originalText.charAt(i);
             i++;

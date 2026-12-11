@@ -1,10 +1,10 @@
 # Photo Placeholder
 
-Please add your professional photo to this directory with the filename: **Myphoto.png**
+Please add your professional photo to this directory with the filename: **MyPhoto.jpg**
 
 ## Photo Requirements:
 
-- **Filename:** Myphoto.png (case-sensitive)
+- **Filename:** MyPhoto.jpg (case-sensitive)
 - **Recommended size:** 280x280 pixels or larger (will be displayed at 280x280)
 - **Format:** PNG (preferred) or JPG
 - **Style:** Professional executive headshot
