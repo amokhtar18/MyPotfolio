@@ -213,12 +213,16 @@ p {
 
 .section-block {
     margin-bottom: var(--spacing-xxl);
+}
+
+/* Fade-in only when JavaScript is running, so content is never stuck invisible */
+.js .section-block {
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
-.section-block.visible {
+.js .section-block.visible {
     opacity: 1;
     transform: translateY(0);
 }
@@ -448,9 +452,8 @@ p {
 }
 
 .stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: block;
+    white-space: nowrap; /* keeps the "+" next to its number */
 }
 
 .stat-number {
@@ -467,6 +470,8 @@ p {
 }
 
 .stat-label {
+    display: block;
+    white-space: normal;
     font-size: 0.875rem;
     color: #94a3b8;
     margin-top: 0.25rem;
@@ -1681,7 +1686,7 @@ p {
     }
     
     .stat-item {
-        align-items: center;
+        text-align: center;
         min-width: 100px;
     }
     
@@ -1826,4 +1831,52 @@ p {
 
 .animate-fadeInUp {
     animation: fadeInUp 0.8s ease-out;
+}
+
+
+/* ===================================
+   ACCESSIBILITY, MOTION AND PRINT
+   =================================== */
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 2000;
+    background: #f59e0b;
+    color: #0f172a;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .nav-links { gap: 0.75rem; }
+    .nav-link { font-size: 0.8125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .js .section-block { opacity: 1; transform: none; }
+}
+
+@media print {
+    .navbar, .hero-bg-shapes, .scroll-indicator, .floating-badge, .cta-group, .skip-link { display: none !important; }
+    .js .section-block { opacity: 1 !important; transform: none !important; }
+    .hidden { display: block !important; }
+    body { background: #fff; }
 }
